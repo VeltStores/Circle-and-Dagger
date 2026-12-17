@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Door check · The Dagger's Ball</title>
+<link rel="icon" href="/assets/emblem-192.png" type="image/png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Montserrat:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="paper door">
+  <div class="status"><h1>Door check</h1><p>For staff. Scan a guest’s code with your phone camera, or type it here.</p></div>
+  <form id="form">
+    <label for="pin">Door PIN <input id="pin" type="password" autocomplete="off" required></label>
+    <label for="code">Ticket code <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>
+    <button class="btn wide" type="submit">Look up guest</button>
+  </form>
+  <div class="result" id="result" aria-live="assertive" hidden></div>
+</main>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+const result = $('result');
+// Kept on this phone so staff type it once; each scan opens a new tab.
+$('pin').value = localStorage.getItem('door-pin') || '';
+$('code').value = new URLSearchParams(location.search).get('code') || '';
+
+const show = (kind, title, text) => {
+  result.hidden = false;
+  result.className = `result ${kind}`;
+  result.replaceChildren(el('h3', { textContent: title }), el('p', { textContent: text }));
+};
+async function ask(admit) {
+  const code = $('code').value.replace(/\s/g, '');
+  show('', 'Checking…', '');
+  try {
+    const res = await fetch('/api/door', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin: $('pin').value, code, admit }),
+    });
+    const data = await res.json();
+    if (res.status === 401) localStorage.removeItem('door-pin');
+    if (!res.ok) return show('bad', 'Do not admit', data.error);
+    localStorage.setItem('door-pin', $('pin').value);
+    const where = `${data.district}, seat ${data.seat}`;
+    if (data.already) return show('bad', 'Already used', `${data.name} came in at ${new Date(data.at).toLocaleTimeString()}. ${where}.`);
+    if (admit) return show('good', `${data.name} is in`, where);
+    show('', data.name, where);
+    const button = el('button', { className: 'btn', type: 'button', textContent: 'Admit guest' });
+    button.onclick = () => { button.disabled = true; ask(true); };
+    result.append(button);
+  } catch { show('bad', 'No connection', 'Try again.'); }
+}
+$('form').onsubmit = (e) => { e.preventDefault(); ask(false); };
+if ($('pin').value && $('code').value) ask(false);
+</script>
+</body>
+</html>

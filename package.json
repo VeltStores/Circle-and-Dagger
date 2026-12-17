@@ -1,0 +1,9 @@
+{
+  "name": "daggers-ball",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "demo": "node dev/demo-server.mjs"
+  }
+}

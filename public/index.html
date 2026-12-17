@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Dagger's Ball</title>
+<meta name="description" content="A live 60-player Mafia night in Akure, Saturday 26 December 2026. Doors 3pm, game 4pm. Drinks, finger food and networking included. Tickets ₦20,000.">
+<meta property="og:title" content="The Dagger's Ball · Akure, 26 December 2026">
+<meta property="og:description" content="60 players. 5 districts. 15 Mafia. A traitor is hiding among us.">
+<meta property="og:image" content="/assets/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#050404">
+<link rel="icon" href="/assets/emblem-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/emblem-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Montserrat:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#claim">Skip to tickets</a>
+
+<header class="top">
+  <a class="brand" href="#hero"><img class="mark" src="/assets/emblem.jpg" width="320" height="320" alt="">Circle And Dagger</a>
+  <nav aria-label="Main">
+    <a href="#story">The story</a>
+    <a href="#evening">The evening</a>
+    <a href="#fate">Draw a card</a>
+    <a href="#city">The city</a>
+    <a href="#questions">Questions</a>
+  </nav>
+  <a class="btn small" href="#claim">Claim your seat</a>
+</header>
+
+<main>
+<section class="hero" id="hero">
+  <div class="room" aria-hidden="true">
+    <div class="empty"></div>
+    <div class="killer"></div>
+    <div class="glow"></div>
+  </div>
+  <div class="hero-copy">
+    <p class="presents">Circle And Dagger presents</p>
+    <h1><span>The</span> Dagger’s <br>Ball</h1>
+    <p class="lead">Sixty guests. Fifteen killers. One of them may be sitting beside you.</p>
+    <p class="when">Saturday 26 December, Akure<small>Doors 3pm · Game 4pm</small></p>
+    <div class="act">
+      <a class="btn" href="#claim">Claim your seat for ₦20,000</a>
+      <span class="left" data-left hidden></span>
+    </div>
+  </div>
+  <p class="whisper" id="whisper" aria-hidden="true">Move your lantern through the dark.</p>
+</section>
+
+<section class="story" id="story">
+  <img src="/assets/table.jpg" width="843" height="1264" loading="lazy" alt="Players in shadow around a red card table, one holding an Angel card">
+  <div class="story-copy">
+    <h2>Last night, the Mayor of New Veridia was murdered.</h2>
+    <p>The bridges are blown. The city is locked down. And the killers didn’t leave.</p>
+    <p>The Dagger’s Ball is a live game of Mafia played by 60 people at once. You are dealt a secret role, seated in one of five districts, and left to work out who at your table is lying.</p>
+    <h3>Every round takes twelve minutes</h3>
+    <ol class="round">
+      <li style="--n:3"><b>3 min</b><strong>Night</strong><span>Eyes closed. The Mafia choose.</span></li>
+      <li style="--n:7"><b>7 min</b><strong>Debate</strong><span>Accuse, defend, lie beautifully.</span></li>
+      <li style="--n:2"><b>2 min</b><strong>Vote</strong><span>Someone goes.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="evening" id="evening">
+  <div class="evening-copy">
+    <h2>One ticket. The whole evening.</h2>
+    <p>Your ₦20,000 covers everything. Come early: the first hour is for drinks, food and sizing up the people you may have to betray.</p>
+    <ol class="timeline">
+      <li><b>3:00pm</b><strong>Doors open</strong><span>Plenty of drinks and finger foods. Meet and network with the other players before the city locks down.</span></li>
+      <li><b>4:00pm</b><strong>The game begins</strong><span>Roles are dealt, districts are sealed, and the first night falls.</span></li>
+    </ol>
+    <ul class="included" aria-label="Included in your ticket">
+      <li>Drinks</li><li>Finger foods</li><li>Networking</li><li>Your seat in the game</li>
+    </ul>
+  </div>
+  <figure class="moderator">
+    <img src="/assets/card-moderator.jpg" width="600" height="467" loading="lazy" alt="The Moderator card: a gold dagger through an ornate circle, marked Host master card, Circle and Dagger">
+    <figcaption>Every table has its own moderator, so first-timers are in safe hands.</figcaption>
+  </figure>
+</section>
+
+<section class="fate" id="fate">
+  <div class="fate-copy" aria-live="polite">
+    <h2 id="fate-title">Draw your fate</h2>
+    <p id="fate-text">Five cards, face down. Pick one and see who you might be on the night.</p>
+    <p class="note" id="fate-note">Just a taste. Your real role is dealt at the table.</p>
+    <div class="fate-actions" id="fate-actions" hidden>
+      <button class="btn" type="button" id="share">Share my card</button>
+      <button class="btn ghost" type="button" id="again">Draw again</button>
+    </div>
+  </div>
+  <div class="hand" id="hand"></div>
+</section>
+
+<section class="city" id="city">
+  <div class="city-copy">
+    <h2>No district is safe</h2>
+    <p>Five tables of twelve. You won’t choose yours: the city seats you at random once your place is paid for. Tap a district to look around.</p>
+    <div class="district" id="district" aria-live="polite">
+      <h3 id="d-name"></h3>
+      <p id="d-text"></p>
+      <p class="seats" id="d-seats"></p>
+    </div>
+    <div class="events">
+      <button class="btn ghost" type="button" id="shoot">Fire across the border</button>
+      <button class="btn ghost" type="button" id="exile">Exile a suspect</button>
+    </div>
+    <p class="dawn" id="dawn" aria-live="polite">Trouble never stays at one table. Try it.</p>
+  </div>
+  <svg class="map" id="map" viewBox="0 0 620 620" role="group" aria-label="The five districts of New Veridia"></svg>
+</section>
+
+<section class="claim" id="claim">
+  <div class="claim-head">
+    <h2>Claim your seat before the city locks down</h2>
+    <p class="clock-label">Until doors open</p>
+    <div class="clock" id="clock" role="timer" aria-label="Time until doors open"></div>
+  </div>
+  <div class="claim-grid">
+    <form id="form" novalidate>
+      <fieldset class="qty">
+        <legend>How many seats?</legend>
+        <button type="button" id="less" aria-label="One seat fewer">−</button>
+        <output id="qty" aria-live="polite">1</output>
+        <button type="button" id="more" aria-label="One seat more">+</button>
+        <span>₦20,000 each, up to 6</span>
+      </fieldset>
+      <div id="guests"></div>
+      <label for="email">Email
+        <input id="email" name="email" type="email" autocomplete="email" maxlength="120" required>
+      </label>
+      <label for="phone">WhatsApp number
+        <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" placeholder="0803 000 0000" required>
+      </label>
+      <p class="error" id="error" role="alert" hidden></p>
+      <button class="btn wide" id="pay" type="submit">Pay ₦20,000</button>
+      <p class="note">Includes drinks, finger foods and networking. Payment is handled by Paystack, and your seats are held for 15 minutes while you pay.</p>
+    </form>
+
+    <aside class="dossier" aria-label="Ticket preview">
+      <div class="dossier-top"><img class="mark" src="/assets/emblem.jpg" width="320" height="320" alt=""><span>New Veridia<br>Citizen dossier</span></div>
+      <p class="field"><small>Name</small><b id="p-name">Your name here</b></p>
+      <p class="field"><small>District</small><b class="redacted">Sealed until paid</b></p>
+      <div class="pair">
+        <p class="field"><small>Date</small><b>Sat 26 Dec, 3pm</b></p>
+        <p class="field"><small>City</small><b>Akure</b></p>
+      </div>
+      <p class="field"><small>Venue</small><b>Secret, on your ticket</b></p>
+      <p class="stamp" id="p-stamp">Admit one</p>
+    </aside>
+  </div>
+</section>
+
+<section class="questions" id="questions">
+  <h2>Before you take your seat</h2>
+  <div>
+    <details><summary>Where and when is it?</summary><p>Saturday 26 December 2026 in Akure. Doors open at 3pm and the game starts at 4pm. The exact venue is kept secret and appears on your ticket.</p></details>
+    <details><summary>What does ₦20,000 include?</summary><p>Your seat in the game, plenty of drinks and finger foods, and an hour to meet and network with the other players before it starts.</p></details>
+    <details><summary>Is there an age limit or dress code?</summary><p>No age limit and no dress code. Come as you are.</p></details>
+    <details><summary>I’ve never played Mafia. Can I come?</summary><p>Yes. Each table has its own moderator who runs every round. You only need to be good at reading people, or good at fooling them.</p></details>
+    <details><summary>Can I buy seats for my friends?</summary><p>Yes, up to six in one payment. Enter each guest’s name and everyone gets their own ticket code.</p></details>
+    <details><summary>Will my friends be at my table?</summary><p>Probably not. Districts are assigned at random, and we spread each group across the city where seats allow. People do move between tables as the night unfolds.</p></details>
+    <details><summary>How do I get my ticket?</summary><p>It opens as soon as your payment is confirmed. From there you can send it to your own WhatsApp, and send each friend their own ticket. Paystack also emails you a receipt.</p></details>
+    <details><summary>I lost my ticket. What now?</summary><p><a href="/ticket">Find it here</a> with the email and WhatsApp number you paid with.</p></details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p class="foot-title">The Dagger’s Ball</p>
+  <p>Saturday 26 December 2026, Akure. Doors 3pm, game 4pm. Presented by Circle And Dagger.</p>
+  <p id="contact" hidden></p>
+  <p id="mine" hidden><a href="#">Open my ticket</a></p>
+  <p><a href="/ticket">Lost your ticket?</a></p>
+</footer>
+
+<a class="btn sticky" id="sticky" href="#claim">Claim your seat for ₦20,000</a>
+
+<script src="https://js.paystack.co/v2/inline.js" defer></script>
+<script type="module" src="/main.js"></script>
+</body>
+</html>
