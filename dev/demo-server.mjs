@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const port = Number(process.env.PORT || 4173);
 Object.assign(process.env, {
-  PAYSTACK_SECRET_KEY: 'demo', SUPABASE_URL: 'https://db.demo', SUPABASE_SECRET_KEY: 'demo', DOOR_PIN: 'demo-door',
+  PAYSTACK_SECRET_KEY: 'demo', SUPABASE_URL: 'https://db.demo', SUPABASE_SECRET_KEY: 'demo', DOOR_PIN: 'demo-door', ADMIN_PIN: 'demo-admin',
 });
 
 const orders = new Map();
@@ -27,7 +27,7 @@ const db = {
     if (a.p_guests.length > free()) return { ok: false, left: Math.max(free(), 0) };
     orders.set(a.p_reference, {
       status: 'pending', buyer: a.p_name, email: a.p_email, phone: a.p_phone, guests: a.p_guests,
-      amount: a.p_guests.length * a.p_unit_kobo, expires: Date.now() + a.p_hold_minutes * 60e3,
+      amount: a.p_guests.length * a.p_unit_kobo, expires: Date.now() + a.p_hold_minutes * 60e3, created: Date.now(),
     });
     return { ok: true };
   },
@@ -48,6 +48,7 @@ const db = {
       tickets.push({ order: o, name, district, seat, at: null, code: randomUUID().replaceAll('-', '').slice(0, 12).toUpperCase() });
     }
     o.status = 'paid';
+    o.paidAt = Date.now();
     return { state: 'paid', fresh: true };
   },
   view_order(a) {
@@ -76,6 +77,14 @@ const db = {
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (url, options = {}) => {
   const u = new URL(url);
+  if (u.host === 'db.demo' && u.pathname === '/rest/v1/orders') { // the admin dashboard's table read
+    const iso = (ms) => (ms ? new Date(ms).toISOString() : null);
+    return Response.json([...orders].reverse().map(([reference, o]) => ({
+      reference, buyer_name: o.buyer, email: o.email, phone: o.phone, quantity: o.guests.length, amount_kobo: o.amount,
+      status: o.status, expires_at: iso(o.expires || 1), paid_at: iso(o.paidAt), created_at: iso(o.created),
+      tickets: tickets.filter((t) => t.order === o).map((t) => ({ code: t.code, guest_name: t.name, district: t.district, seat: t.seat, checked_in_at: t.at })),
+    })));
+  }
   if (u.host === 'db.demo') return Response.json(db[u.pathname.split('/').pop()](JSON.parse(options.body)));
   if (u.host === 'api.paystack.co') {
     if (u.pathname === '/transaction/initialize') {

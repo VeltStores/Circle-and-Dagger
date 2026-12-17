@@ -26,7 +26,8 @@
 
 ## Running the event
 - **Venue:** set `EVENT_VENUE` in Vercel and redeploy. It appears on every paid ticket, including ones already sold. The time (doors 3pm, game 4pm) is already on tickets; `EVENT_TIME` overrides it.
-- **Guest list:** Supabase > Table Editor > `tickets` (seats) and `orders` (buyers and phone numbers).
+- **Sales dashboard:** open `/admin` and enter `ADMIN_PIN`. It shows seats sold, money in, people mid-checkout, check-ins, districts, daily sales, searchable guest and order lists, a guest-list download, refund alerts, and people who didn't finish paying, with WhatsApp follow-up links. Keep `ADMIN_PIN` different from `DOOR_PIN`: the dashboard shows buyers' phone numbers and emails.
+- **Raw data:** Supabase > Table Editor > `tickets` and `orders`.
 - **Door:** staff scan the QR code with a phone camera, or open `/door`.
 - **Refunds:** an order marked `oversold` was paid after its hold lapsed and no seats remained. Refund it in Paystack. Refunding a seated guest does not free the seat: also delete their rows in `tickets`.
 - **Sales close** online at 4pm on 26 December, when the game starts (`SALES_CLOSE` in `lib/server.js`).
@@ -37,4 +38,4 @@
 - Price: `TICKET_KOBO` in `lib/server.js` (what is charged), `PRICE` in `public/config.js`, and the ₦20,000 text in `public/index.html`
 
 ## Local demo
-Uses pretend payments, so no accounts are needed. With Node 20 or newer: `node dev/demo-server.mjs`, then open http://localhost:4173. The demo door PIN is `demo-door`.
+Uses pretend payments, so no accounts are needed. With Node 20 or newer: `node dev/demo-server.mjs`, then open http://localhost:4173. The demo door PIN is `demo-door` and the demo admin PIN is `demo-admin`.
