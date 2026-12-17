@@ -20,6 +20,7 @@ const held = (except) => [...orders.values()]
   .reduce((n, o) => n + o.guests.length, 0);
 const free = (except) => 60 - tickets.length - held(except);
 
+const attempts = {};
 const db = {
   availability: () => ({ left: Math.max(free(), 0), districts: [1, 2, 3, 4, 5].map((d) => tickets.filter((t) => t.district === d).length) }),
   create_order(a) {
@@ -62,6 +63,14 @@ const db = {
     const t = tickets.find((x) => x.code === a.p_code.trim().toUpperCase());
     return t ? { status: 'paid', tickets: [{ code: t.code, name: t.name, district: t.district, seat: t.seat }] } : null;
   },
+  attempt(a) { // the attempt counter, as in schema.sql
+    const now = Date.now(), list = (attempts[a.p_key] ||= []).filter((t) => t > now - a.p_window_seconds * 1e3);
+    attempts[a.p_key] = list;
+    if (list.length >= a.p_limit) return false;
+    if (a.p_record) list.push(now);
+    return true;
+  },
+  forget_attempt(a) { (attempts[a.p_key] || []).pop(); return null; },
   find_orders(a) {
     return [...orders].filter(([, o]) => o.status === 'paid' && o.email === a.p_email && o.phone.replace(/\D/g, '').slice(-10) === a.p_phone10).map(([r]) => r);
   },
@@ -125,8 +134,14 @@ async function handle(req) {
   if (!file.startsWith(base)) return new Response('No', { status: 403 });
   if (file.endsWith(sep)) file = join(file, 'index.html');
   else if (!extname(file)) file += '.html';
-  return new Response(await readFile(file), { headers: { 'Content-Type': types[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' } });
+  const headers = new Headers({ 'Content-Type': types[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+  for (const rule of vercel.headers) { // the same security headers Vercel sends
+    if (new RegExp(`^${rule.source}$`).test(url.pathname)) for (const h of rule.headers) headers.append(h.key, h.value);
+  }
+  return new Response(await readFile(file), { headers });
 }
+
+const vercel = JSON.parse(await readFile(join(root, 'vercel.json'), 'utf8'));
 
 createServer(async (req, res) => {
   const chunks = [];

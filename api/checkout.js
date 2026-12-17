@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { HOLD_MINUTES, json, MAX_PER_ORDER, paystack, rpc, SALES_CLOSE, siteUrl, TICKET_KOBO } from '../lib/server.js';
+import { HOLD_MINUTES, json, MAX_PER_ORDER, paystack, rpc, SALES_CLOSE, siteUrl, TICKET_KOBO, tooMany, withinLimit } from '../lib/server.js';
 
 const clean = (value, max) => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, max) : '');
 
@@ -15,6 +15,9 @@ export async function POST(request) {
   if (guests.some((g) => g.length < 2)) return json({ error: 'Enter a name for every guest.' }, 400);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'Enter a valid email address.' }, 400);
   if (!/^\d{10,15}$/.test(phone.replace(/[\s()+-]/g, ''))) return json({ error: 'Enter a valid phone number.' }, 400);
+
+  // Each checkout holds seats for 15 minutes, so cap how many one device can start, or a script could hold every seat.
+  if (!(await withinLimit(request, 'checkout', 6, 15))) return tooMany(15);
 
   const reference = `DB-${randomBytes(16).toString('hex')}`;
   let held = false;

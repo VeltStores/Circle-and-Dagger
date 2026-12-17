@@ -10,7 +10,7 @@ export async function POST(request) {
     if (given.length !== expected.length || !timingSafeEqual(given, expected)) return json({ error: 'Bad signature' }, 401);
 
     const event = JSON.parse(raw);
-    if (event.event === 'charge.success') await settle(event.data.reference, siteUrl(request));
+    if (event.event === 'charge.success' && /^DB-[0-9a-f]{32}$/.test(event.data?.reference || '')) await settle(event.data.reference, siteUrl(request));
     return json({ received: true });
   } catch (err) {
     console.error(err);

@@ -166,7 +166,36 @@ begin
     'seat', v.seat, 'already', v.checked_in_at is not null, 'at', v.checked_in_at);
 end $$;
 
+-- Attempt counter: limits PIN guesses, checkouts and ticket searches per device.
+create table if not exists public.attempts (key text not null, at timestamptz not null default now());
+create index if not exists attempts_key_at on public.attempts (key, at);
+alter table public.attempts enable row level security;
+
+-- True while fewer than p_limit attempts were made in the window. With p_record, also counts this one.
+create or replace function public.attempt(p_key text, p_limit int, p_window_seconds int, p_record boolean)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  perform pg_advisory_xact_lock(1, hashtext(p_key));
+  if random() < 0.05 then delete from attempts where at < now() - interval '1 day'; end if;
+  select count(*) into n from attempts where key = p_key and at > now() - make_interval(secs => p_window_seconds);
+  if n >= p_limit then return false; end if;
+  if p_record then insert into attempts (key) values (p_key); end if;
+  return true;
+end $$;
+
+-- Takes back the newest attempt for a key, used when the PIN turns out to be right.
+create or replace function public.forget_attempt(p_key text)
+returns void language sql security definer set search_path = public as $$
+  delete from attempts where ctid = (select ctid from attempts where key = p_key order by at desc limit 1);
+$$;
+
+-- Nothing outside the server may touch the tables directly, even if a policy is added by mistake.
+revoke all on public.orders, public.tickets, public.attempts from anon, authenticated;
+
 -- Functions are callable by the public by default in Supabase. Lock them to the server.
+revoke execute on function public.attempt(text, int, int, boolean) from public, anon, authenticated;
+revoke execute on function public.forget_attempt(text) from public, anon, authenticated;
 revoke execute on function public.free_seats(uuid) from public, anon, authenticated;
 revoke execute on function public.availability() from public, anon, authenticated;
 revoke execute on function public.create_order(text, text, text, text, jsonb, int, int) from public, anon, authenticated;
@@ -187,3 +216,6 @@ grant execute on function public.view_order(text) to service_role;
 grant execute on function public.door_check(text, boolean) to service_role;
 grant execute on function public.view_ticket(text) to service_role;
 grant execute on function public.find_orders(text, text) to service_role;
+grant select, insert, delete on public.attempts to service_role;
+grant execute on function public.attempt(text, int, int, boolean) to service_role;
+grant execute on function public.forget_attempt(text) to service_role;

@@ -315,7 +315,7 @@ let showSeats = () => {};
   const inView = new Set();
   const watch = new IntersectionObserver((entries) => {
     for (const e of entries) inView[e.isIntersecting ? 'add' : 'delete'](e.target);
-    $('sticky').classList.toggle('on', inView.size === 0);
+    $('sticky')?.classList.toggle('on', inView.size === 0);
   });
   [$('hero'), $('claim')].forEach((n) => watch.observe(n));
 }

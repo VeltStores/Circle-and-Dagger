@@ -39,3 +39,11 @@
 
 ## Local demo
 Uses pretend payments, so no accounts are needed. With Node 20 or newer: `node dev/demo-server.mjs`, then open http://localhost:4173. The demo door PIN is `demo-door` and the demo admin PIN is `demo-admin`.
+
+## Security
+
+- **Attempt limits** (per device, stored in the `attempts` table): 5 wrong admin PINs per 30 minutes, 10 wrong door PINs per 15 minutes, 6 checkouts per 15 minutes (stops one device holding every seat), 10 lost-ticket searches per 15 minutes. Correct PINs never count. If you lock yourself out of `/admin`, wait 30 minutes or switch between Wi-Fi and mobile data.
+- **Browser protections** in `vercel.json`: no framing of any page, and a strict content policy on `/ticket`, `/door` and `/admin` that allows scripts only from this site and the pinned QR library.
+- **Keys** live only in Vercel environment variables, never in this repository. The database is reachable only through the server's secret key.
+- **Your accounts:** turn on two-factor sign-in for GitHub, Vercel, Supabase and Paystack. Use long passphrases for `ADMIN_PIN` and `DOOR_PIN`, and change `DOOR_PIN` after the event.
+
