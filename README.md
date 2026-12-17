@@ -15,7 +15,7 @@
 2. Add the variables listed in `.env.example` under Settings > Environment Variables. Enter them there yourself and do not send them to anyone.
 3. Deploy, then set `SITE_URL` to the final address and redeploy.
 4. In Paystack, set the webhook URL to `https://YOUR-ADDRESS/api/webhook`. Test and live mode each have their own.
-5. In `public/index.html`, change the `og:image` to the full address, e.g. `https://YOUR-ADDRESS/assets/poster.jpg`, so WhatsApp shows the poster.
+5. If the address ever changes from `https://circle-and-dagger.vercel.app`, update the `og:` and `canonical` lines in `public/index.html` so WhatsApp still shows the poster.
 
 ## 4. Test before selling
 - Buy two seats with a Paystack test card. Confirm the ticket opens and both guests appear in Supabase > `tickets`.
