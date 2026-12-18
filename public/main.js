@@ -1,5 +1,7 @@
 import { COUNTDOWN_TO, DISTRICTS, naira, PRICE, WHATSAPP } from './config.js';
 
+const SHOW_LEFT_AT = 30; // seats left before the page shows an exact count
+
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -190,7 +192,8 @@ let showSeats = () => {};
 
   showSeats = (data) => {
     centre.replaceChildren();
-    if (data) {
+    sold = null;
+    if (data && data.left <= SHOW_LEFT_AT) { // sold chairs light up only once seats are scarce
       sold = data.districts;
       tables.forEach((t, i) => t.chairs.forEach((c, s) => c.classList.toggle('sold', s < sold[i])));
       centre.append(label(310, 340, data.left, 'big'), label(310, 372, data.left === 1 ? 'seat left' : 'seats left'));
@@ -250,9 +253,14 @@ let showSeats = () => {};
       if (!res.ok) throw new Error(res.status);
       const data = await res.json();
       left = data.left; open = data.open;
+      // Early on an exact count reads as "nobody is coming", so it appears only once seats are scarce.
       document.querySelectorAll('[data-left]').forEach((n) => {
         n.hidden = !open;
-        n.textContent = left ? `${left} of 60 seats left` : 'No seats free right now';
+        n.classList.toggle('urgent', left <= 10);
+        n.textContent = !left ? 'No seats free right now'
+          : left <= 10 ? `Last ${left} ${left === 1 ? 'seat' : 'seats'}`
+          : left <= SHOW_LEFT_AT ? `Only ${left} seats left`
+          : 'Only 60 seats. No second night.';
       });
       showSeats(data);
       refresh();
